@@ -1,1 +1,5 @@
-node_modules/\nserve.js\npackage.json\npackage-lock.json
+node_modules/
+serve.js
+package.json
+package-lock.json
+.claude/
