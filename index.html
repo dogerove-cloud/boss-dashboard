@@ -3,109 +3,175 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>老板薪资可视化</title>
+<title>老板薪资可视化 · 内容工坊</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f0f4f8;color:#1a202c;padding:0 0 40px;min-height:100vh}
 
-.header{background:linear-gradient(135deg,#1a365d,#2c5282);color:#fff;padding:28px 20px 24px;text-align:center}
-.header .tagline{font-size:15px;font-weight:400;opacity:.85;letter-spacing:1px}
-.header .revenue{font-size:42px;font-weight:700;margin:6px 0 2px;letter-spacing:-1px}
-.header .revenue small{font-size:18px;font-weight:400;opacity:.7}
-.header .sub{font-size:13px;opacity:.6}
+/* ===== 顶部 ===== */
+.header{background:linear-gradient(135deg,#1a365d,#2c5282);color:#fff;padding:20px 20px 16px;text-align:center}
+.header .tagline{font-size:14px;font-weight:400;opacity:.85;letter-spacing:1px}
+.header .revenue{font-size:36px;font-weight:700;margin:4px 0 2px;letter-spacing:-1px}
+.header .revenue small{font-size:16px;font-weight:400;opacity:.7}
+.header .sub{font-size:12px;opacity:.6}
 
-.container{max-width:480px;margin:0 auto;padding:16px}
+/* ===== 模式切换 ===== */
+.mode-bar{display:flex;background:#e2e8f0;border-radius:12px;padding:4px;margin:16px 16px 12px;gap:4px}
+.mode-btn{flex:1;text-align:center;padding:10px 0;border:none;border-radius:10px;font-size:14px;font-weight:600;background:transparent;color:#4a5568;cursor:pointer;transition:all .25s}
+.mode-btn.active{background:#fff;color:#2c5282;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.mode-btn .badge{display:inline-block;font-size:10px;background:#e53e3e;color:#fff;border-radius:10px;padding:1px 6px;margin-left:4px;vertical-align:middle}
 
-.tab-bar{display:flex;background:#e2e8f0;border-radius:12px;padding:4px;margin-bottom:18px}
-.tab-btn{flex:1;text-align:center;padding:12px 0;border:none;border-radius:10px;font-size:15px;font-weight:600;background:transparent;color:#4a5568;cursor:pointer;transition:all .25s}
+.container{max-width:480px;margin:0 auto;padding:0 16px}
+
+/* ===== 计算器模式样式 ===== */
+.tab-bar{display:flex;background:#e2e8f0;border-radius:12px;padding:4px;margin-bottom:14px}
+.tab-btn{flex:1;text-align:center;padding:10px 0;border:none;border-radius:10px;font-size:14px;font-weight:600;background:transparent;color:#4a5568;cursor:pointer;transition:all .25s}
 .tab-btn.active{background:#fff;color:#2c5282;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-.tab-btn .badge{display:inline-block;font-size:11px;background:#e53e3e;color:#fff;border-radius:10px;padding:1px 8px;margin-left:4px;vertical-align:middle}
+.tab-btn .badge{display:inline-block;font-size:10px;background:#e53e3e;color:#fff;border-radius:10px;padding:1px 6px;margin-left:4px;vertical-align:middle}
 
-.card{background:#fff;border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card{background:#fff;border-radius:14px;padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.section-title{font-size:14px;font-weight:600;color:#2d3748;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.section-title .total{font-size:12px;font-weight:400;color:#718096}
 
-.section-title{font-size:15px;font-weight:600;color:#2d3748;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
-.section-title .total{font-size:13px;font-weight:400;color:#718096}
-
-.emp-item{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #f0f4f8}
+.emp-item{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #f0f4f8}
 .emp-item:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
-.emp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.emp-label{font-size:14px;font-weight:500;color:#2d3748}
-.emp-label .num{color:#a0aec0;font-weight:400;font-size:12px}
-.emp-value{font-size:16px;font-weight:700;color:#2c5282}
-.emp-value .unit{font-size:12px;font-weight:400;color:#a0aec0}
+.emp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.emp-label{font-size:13px;font-weight:500;color:#2d3748}
+.emp-label .num{color:#a0aec0;font-weight:400;font-size:11px}
+.emp-value{font-size:14px;font-weight:700;color:#2c5282}
+.emp-value .unit{font-size:11px;font-weight:400;color:#a0aec0}
 
 .slider-wrap{position:relative;padding:4px 0}
-.slider-wrap input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:4px;background:linear-gradient(to right,#bee3f8,#2c5282 var(--pct,50%),#e2e8f0 var(--pct,50%));outline:none}
-.slider-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#2c5282,#1a365d);border:3px solid #fff;box-shadow:0 2px 8px rgba(44,82,130,.3);cursor:pointer}
-.slider-wrap input[type=range]::-webkit-slider-thumb:active{transform:scale(1.12)}
-.slider-wrap input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#2c5282,#1a365d);border:3px solid #fff;box-shadow:0 2px 8px rgba(44,82,130,.3);cursor:pointer}
-.range-labels{display:flex;justify-content:space-between;font-size:11px;color:#a0aec0;margin-top:2px}
+.slider-wrap input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:linear-gradient(to right,#bee3f8,#2c5282 var(--pct,50%),#e2e8f0 var(--pct,50%));outline:none}
+.slider-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#2c5282,#1a365d);border:3px solid #fff;box-shadow:0 2px 6px rgba(44,82,130,.3);cursor:pointer}
+.slider-wrap input[type=range]::-webkit-slider-thumb:active{transform:scale(1.1)}
+.slider-wrap input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#2c5282,#1a365d);border:3px solid #fff;box-shadow:0 2px 6px rgba(44,82,130,.3);cursor:pointer}
+.range-labels{display:flex;justify-content:space-between;font-size:10px;color:#a0aec0;margin-top:2px}
 
-.chart-wrap{position:relative;width:100%;max-width:300px;margin:0 auto}
+.chart-wrap{position:relative;width:100%;max-width:260px;margin:0 auto}
 .chart-wrap canvas{display:block;width:100%;height:auto}
 .chart-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
-.chart-center .val{font-size:26px;font-weight:700;color:#2d3748}
-.chart-center .lbl{font-size:12px;color:#a0aec0}
+.chart-center .val{font-size:24px;font-weight:700;color:#2d3748}
+.chart-center .lbl{font-size:11px;color:#a0aec0}
 
-.legend-wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:14px}
-.legend-item{display:flex;align-items:center;gap:6px;font-size:13px;color:#4a5568}
-.legend-item .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.legend-wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:10px}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:12px;color:#4a5568}
+.legend-item .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .legend-item .lbl-val{color:#2d3748;font-weight:600}
 
-.summary-grid{display:grid;gap:10px}
-.summary-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:10px;font-size:14px}
-.summary-row .label{display:flex;align-items:center;gap:8px}
-.summary-row .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
-.summary-row .amount{font-weight:700;font-size:16px}
+.summary-grid{display:grid;gap:8px}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:8px;font-size:13px}
+.summary-row .label{display:flex;align-items:center;gap:6px}
+.summary-row .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.summary-row .amount{font-weight:700;font-size:14px}
 .summary-row.revenue-bg{background:#ebf8ff}
 .summary-row.salary-bg{background:#ebf8ff}
 .summary-row.insurance-bg{background:#fffaf0}
 .summary-row.boss-bg{background:#f0fff4;margin-top:4px}
-.summary-row.boss-bg .amount{font-size:22px;color:#38a169}
+.summary-row.boss-bg .amount{font-size:20px;color:#38a169}
 .summary-row.boss-bg.negative .amount{color:#e53e3e}
 
-.comparison{display:flex;gap:12px}
-.comp-card{flex:1;text-align:center;padding:14px 10px;border-radius:12px;font-size:14px}
+.comparison{display:flex;gap:10px}
+.comp-card{flex:1;text-align:center;padding:12px 8px;border-radius:10px;font-size:13px}
 .comp-card.insured{background:#fffaf0;border:1px solid #fbd38d}
 .comp-card.uninsured{background:#f0fff4;border:1px solid #9ae6b4}
-.comp-card .label{font-size:12px;color:#718096;margin-bottom:6px}
-.comp-card .val{font-size:24px;font-weight:700}
+.comp-card .label{font-size:11px;color:#718096;margin-bottom:4px}
+.comp-card .val{font-size:20px;font-weight:700}
 .comp-card .val.pos{color:#38a169}
 .comp-card .val.neg{color:#e53e3e}
-.comp-card .diff{font-size:12px;margin-top:4px;padding:2px 8px;border-radius:6px;display:inline-block}
+.comp-card .diff{font-size:11px;margin-top:4px;padding:2px 6px;border-radius:4px;display:inline-block}
 .comp-card .diff.save{background:#f0fff4;color:#38a169}
 .comp-card .diff.cost{background:#fff5f5;color:#e53e3e}
 
+/* ===== 内容创作模式 ===== */
+.studio{display:none}
+.studio.active{display:block}
+
+.studio-header{text-align:center;padding:10px 0 14px}
+.studio-header h2{font-size:18px;color:#2d3748}
+.studio-header p{font-size:12px;color:#718096;margin-top:2px}
+
+/* 选题模板 */
+.template-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tmpl-btn{text-align:left;padding:10px 12px;border:2px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer;transition:all .2s;font-size:12px}
+.tmpl-btn:hover{border-color:#bee3f8}
+.tmpl-btn.active{border-color:#2c5282;background:#ebf8ff}
+.tmpl-btn .tmpl-title{font-weight:600;color:#2d3748;font-size:13px}
+.tmpl-btn .tmpl-desc{color:#718096;font-size:11px;margin-top:2px}
+
+/* 参数编辑 */
+.param-section{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.param-section .param-label{font-size:13px;font-weight:600;color:#2d3748;margin-bottom:8px}
+.param-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.param-row label{font-size:12px;color:#4a5568;white-space:nowrap;min-width:50px}
+.param-row input{flex:1;padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;outline:none}
+.param-row input:focus{border-color:#2c5282;box-shadow:0 0 0 2px rgba(44,82,130,.15)}
+.param-row input[type=range]{flex:1;padding:0;border:none}
+
+/* 卡片预览 */
+.preview-section{position:relative;background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.preview-section .preview-label{font-size:13px;font-weight:600;color:#2d3748;margin-bottom:10px;text-align:center}
+.card-preview-wrap{position:relative;width:100%;max-width:360px;margin:0 auto;aspect-ratio:3/4;background:#f7fafc;border-radius:12px;overflow:hidden}
+.card-preview-wrap canvas{width:100%;height:100%;display:block}
+
+/* 操作按钮 */
+.actions{display:flex;gap:8px;margin-top:10px}
+.actions button{flex:1;padding:10px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,#2c5282,#1a365d);color:#fff}
+.btn-primary:hover{opacity:.9}
+.btn-secondary{background:#edf2f7;color:#4a5568}
+.btn-secondary:hover{background:#e2e8f0}
+.btn-success{background:linear-gradient(135deg,#38a169,#276749);color:#fff}
+.btn-success:hover{opacity:.9}
+
+/* 文案区 */
+.caption-section{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.caption-section .caption-label{font-size:13px;font-weight:600;color:#2d3748;margin-bottom:8px}
+.caption-box{background:#f7fafc;border-radius:8px;padding:12px;font-size:12px;color:#2d3748;line-height:1.7;white-space:pre-wrap;word-break:break-all}
+.caption-box .cp{color:#718096;font-size:11px}
+.caption-actions{display:flex;gap:8px;margin-top:8px}
+.caption-actions button{flex:1;padding:6px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;font-size:11px;cursor:pointer;color:#4a5568}
+.caption-actions button:hover{background:#f7fafc}
+
+/* 隐藏 */
 .hidden{display:none!important}
 
-.footer{text-align:center;font-size:12px;color:#a0aec0;padding:20px;line-height:1.8}
-.footer .note{background:#edf2f7;border-radius:8px;padding:10px 14px;display:inline-block}
+.footer{text-align:center;font-size:11px;color:#a0aec0;padding:16px;line-height:1.6}
+.footer .note{background:#edf2f7;border-radius:6px;padding:8px 12px;display:inline-block;font-size:11px}
+
+/* Toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a202c;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
 
 @media(max-width:400px){
-  .header .revenue{font-size:34px}
-  .summary-row .amount{font-size:14px}
+  .header .revenue{font-size:30px}
+  .template-grid{grid-template-columns:1fr}
+  .summary-row .amount{font-size:13px}
   .summary-row.boss-bg .amount{font-size:18px}
-  .comp-card .val{font-size:20px}
+  .comp-card .val{font-size:18px}
 }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <div class="tagline">📊 企业营收分配可视化</div>
-  <div class="revenue">¥600,000 <small>/ 年</small></div>
-  <div class="sub">拖动滑块调整员工薪资 · 实时查看老板到手收入</div>
+  <div class="tagline">老板薪资可视化 · 内容工坊</div>
+  <div class="revenue" id="headerRevenue">¥600,000 <small>/ 年</small></div>
+  <div class="sub">先算数据，再出内容</div>
 </div>
 
+<div class="mode-bar">
+  <button class="mode-btn active" data-mode="calculator">📊 薪资计算器</button>
+  <button class="mode-btn" data-mode="studio">🎨 内容创作 <span class="badge">NEW</span></button>
+</div>
+
+<!-- ===== 计算器模式 ===== -->
+<div id="calculatorMode">
 <div class="container">
 
   <div class="tab-bar" id="tabBar">
-    <button class="tab-btn active" data-mode="insured">
-      缴纳社保 <span class="badge">含</span>
-    </button>
-    <button class="tab-btn" data-mode="uninsured">
-      不缴纳社保
-    </button>
+    <button class="tab-btn active" data-mode="insured">缴纳社保 <span class="badge">含</span></button>
+    <button class="tab-btn" data-mode="uninsured">不缴纳社保</button>
   </div>
 
   <div class="card">
@@ -140,7 +206,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC
         <span class="amount" id="summarySalary">¥0</span>
       </div>
       <div class="summary-row insurance-bg" id="insuranceRow">
-        <span class="label"><span class="dot" style="background:#ed8936"></span>社保支出 <span style="font-size:11px;color:#a0aec0;font-weight:400">(雇主 ≈25%)</span></span>
+        <span class="label"><span class="dot" style="background:#ed8936"></span>社保支出 <span style="font-size:10px;color:#a0aec0;font-weight:400">(雇主 ≈25%)</span></span>
         <span class="amount" style="color:#dd6b20" id="summaryInsurance">¥0</span>
       </div>
       <div class="summary-row boss-bg" id="bossRow">
@@ -174,11 +240,70 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC
   </div>
 
 </div>
+</div>
+
+<!-- ===== 内容创作模式 ===== -->
+<div id="studioMode" class="studio">
+<div class="container">
+
+  <div class="studio-header">
+    <h2>📱 一键生成小红书卡片</h2>
+    <p>选模板 → 调数据 → 下载图片 → 发布</p>
+  </div>
+
+  <!-- 选题模板 -->
+  <div class="param-section">
+    <div class="param-label">📋 选题模板</div>
+    <div class="template-grid" id="templateGrid"></div>
+  </div>
+
+  <!-- 自定义参数 -->
+  <div class="param-section" id="paramEditor">
+    <div class="param-label">⚙️ 数据调整</div>
+    <div id="paramFields"></div>
+  </div>
+
+  <!-- 卡片预览 -->
+  <div class="preview-section">
+    <div class="preview-label">🖼️ 卡片预览（3:4 小红书格式）</div>
+    <div class="card-preview-wrap">
+      <canvas id="cardCanvas" width="1080" height="1440"></canvas>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" id="downloadBtn">📥 下载图片</button>
+      <button class="btn-secondary" id="randomizeBtn">🎲 随机数据</button>
+      <button class="btn-success" id="batchBtn">📚 批量生成</button>
+    </div>
+  </div>
+
+  <!-- 配文 -->
+  <div class="caption-section">
+    <div class="caption-label">✍️ 推荐配文（可复制）</div>
+    <div class="caption-box" id="captionBox">选择模板后自动生成配文</div>
+    <div class="caption-actions">
+      <button id="copyCaptionBtn">📋 复制配文</button>
+      <button id="refreshCaptionBtn">🔄 换一批文案</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="note">
+      💡 长按图片保存到相册 · 建议搭配 3-5 张同系列图片发布小红书 · 记得加话题标签
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 (function(){
 'use strict';
 
+// ========================================================================
+// 薪资计算器（原逻辑）
+// ========================================================================
 var STATE = {
   revenue: 600000,
   employeeCount: 5,
@@ -189,9 +314,18 @@ var STATE = {
 };
 
 var COLORS = { salaries:'#4299e1', insurance:'#ed8936', boss:'#48bb78' };
-
-// DOM
 var $ = function(id){ return document.getElementById(id); };
+
+function calc() {
+  var totalSalary = 0;
+  for (var i = 0; i < STATE.salaries.length; i++) totalSalary += STATE.salaries[i];
+  var totalInsurance = Math.round(totalSalary * STATE.insuranceRate);
+  var bossInsured = STATE.revenue - totalSalary - totalInsurance;
+  var bossUninsured = STATE.revenue - totalSalary;
+  return { totalSalary:totalSalary, totalInsurance:totalInsurance, bossInsured:bossInsured, bossUninsured:bossUninsured, revenue:STATE.revenue };
+}
+
+// ---- 计算器 DOM ----
 var employeeList = $('employeeList');
 var totalSalaryDisplay = $('totalSalaryDisplay');
 var summarySalary = $('summarySalary');
@@ -205,11 +339,11 @@ var compInsured = $('compInsured');
 var legendWrap = $('legendWrap');
 var canvas = $('donutChart');
 var ctx = canvas.getContext('2d');
+var headerRevenue = $('headerRevenue');
 
-// ===== Canvas Donut Chart =====
 function setupCanvas() {
   var rect = canvas.parentElement.getBoundingClientRect();
-  var size = Math.min(rect.width || 300, 300);
+  var size = Math.min(rect.width || 260, 260);
   var dpr = window.devicePixelRatio || 1;
   var displaySize = Math.round(size);
   canvas.style.width = displaySize + 'px';
@@ -227,41 +361,27 @@ function drawDonut(data) {
   var innerR = outerR * 0.58;
   var colors = [COLORS.salaries, COLORS.insurance, COLORS.boss];
   var total = data.reduce(function(a,b){ return a+b; }, 0);
-
   ctx.clearRect(0, 0, size, size);
-
   if (total === 0) {
-    // Empty ring
-    ctx.beginPath();
-    ctx.arc(cx, cy, outerR, 0, Math.PI*2);
-    ctx.arc(cx, cy, innerR, 0, Math.PI*2, true);
-    ctx.closePath();
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, outerR, 0, Math.PI*2);
+    ctx.arc(cx, cy, innerR, 0, Math.PI*2, true); ctx.closePath();
+    ctx.fillStyle = '#e2e8f0'; ctx.fill();
     return;
   }
-
   var startAngle = -Math.PI / 2;
   for (var i = 0; i < data.length; i++) {
     var val = data[i];
     if (val <= 0) continue;
     var slice = (val / total) * Math.PI * 2;
-
     ctx.beginPath();
     ctx.arc(cx, cy, outerR, startAngle, startAngle + slice);
     ctx.arc(cx, cy, innerR, startAngle + slice, startAngle, true);
     ctx.closePath();
-    ctx.fillStyle = colors[i];
-    ctx.fill();
-
-    // subtle separator lines
+    ctx.fillStyle = colors[i]; ctx.fill();
     ctx.beginPath();
     ctx.moveTo(cx + innerR * Math.cos(startAngle), cy + innerR * Math.sin(startAngle));
     ctx.lineTo(cx + outerR * Math.cos(startAngle), cy + outerR * Math.sin(startAngle));
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
     startAngle += slice;
   }
 }
@@ -270,7 +390,7 @@ function renderLegend(items) {
   var names = ['员工薪资', '社保支出', '老板净到手'];
   legendWrap.innerHTML = '';
   items.forEach(function(val, i) {
-    if (i === 1 && STATE.mode !== 'insured') return; // hide insurance legend when not in insurance mode
+    if (i === 1 && STATE.mode !== 'insured') return;
     var el = document.createElement('div');
     el.className = 'legend-item';
     el.innerHTML = '<span class="dot" style="background:' + COLORS[['salaries','insurance','boss'][i]] + '"></span>' +
@@ -279,7 +399,6 @@ function renderLegend(items) {
   });
 }
 
-// ===== Employees =====
 function renderEmployees() {
   employeeList.innerHTML = '';
   var names = ['资深员工', '中级员工', '初级员工', '新进员工', '实习员工'];
@@ -297,7 +416,6 @@ function renderEmployees() {
         '<div class="range-labels"><span>¥0</span><span>¥18万</span><span>¥36万</span></div>' +
       '</div>';
     employeeList.appendChild(div);
-
     var slider = div.querySelector('input[type=range]');
     slider.addEventListener('input', onSliderChange);
   });
@@ -313,66 +431,1150 @@ function onSliderChange(e) {
   updateAll();
 }
 
-// ===== Calc =====
-function calc() {
-  var totalSalary = 0;
-  for (var i = 0; i < STATE.salaries.length; i++) totalSalary += STATE.salaries[i];
-  var totalInsurance = Math.round(totalSalary * STATE.insuranceRate);
-  var bossInsured = STATE.revenue - totalSalary - totalInsurance;
-  var bossUninsured = STATE.revenue - totalSalary;
-  return { totalSalary:totalSalary, totalInsurance:totalInsurance, bossInsured:bossInsured, bossUninsured:bossUninsured };
-}
-
-// ===== Update =====
 function updateAll() {
   var d = calc();
   var isInsured = STATE.mode === 'insured';
   var bossNet = isInsured ? d.bossInsured : d.bossUninsured;
   var insuranceCost = isInsured ? d.totalInsurance : 0;
   var bossPct = STATE.revenue > 0 ? Math.round(Math.max(0, bossNet) / STATE.revenue * 100) : 0;
-
   totalSalaryDisplay.textContent = '¥' + d.totalSalary.toLocaleString();
   summarySalary.textContent = '¥' + d.totalSalary.toLocaleString();
-
-  if (isInsured) {
-    insuranceRow.classList.remove('hidden');
-    summaryInsurance.textContent = '¥' + d.totalInsurance.toLocaleString();
-  } else {
-    insuranceRow.classList.add('hidden');
-  }
-
+  headerRevenue.innerHTML = '¥' + STATE.revenue.toLocaleString() + ' <small>/ 年</small>';
+  if (isInsured) { insuranceRow.classList.remove('hidden'); summaryInsurance.textContent = '¥' + d.totalInsurance.toLocaleString(); }
+  else { insuranceRow.classList.add('hidden'); }
   summaryBoss.textContent = '¥' + bossNet.toLocaleString();
   summaryBoss.style.color = bossNet >= 0 ? '#38a169' : '#e53e3e';
   bossRow.classList.toggle('negative', bossNet < 0);
   bossRateDisplay.textContent = bossPct + '%';
-
-  // Draw chart
   var chartData = [d.totalSalary, insuranceCost, Math.max(0, bossNet)];
   drawDonut(chartData);
   renderLegend(chartData);
-
-  // Comparison
   compUninsured.textContent = '¥' + d.bossUninsured.toLocaleString();
   compInsured.textContent = '¥' + d.bossInsured.toLocaleString();
   compUninsured.className = 'val ' + (d.bossUninsured >= 0 ? 'pos' : 'neg');
   compInsured.className = 'val ' + (d.bossInsured >= 0 ? 'pos' : 'neg');
-
   var diff = d.bossUninsured - d.bossInsured;
   var diffEls = document.querySelectorAll('.comp-card .diff');
-  if (diff > 0) {
-    diffEls[0].textContent = '节省 ¥' + diff.toLocaleString();
-    diffEls[0].className = 'diff save';
-    diffEls[1].textContent = '多支出 ¥' + diff.toLocaleString();
-    diffEls[1].className = 'diff cost';
-  } else if (diff === 0) {
-    diffEls[0].textContent = '—';
-    diffEls[0].className = 'diff';
-    diffEls[1].textContent = '—';
-    diffEls[1].className = 'diff';
+  if (diff > 0) { diffEls[0].textContent = '节省 ¥' + diff.toLocaleString(); diffEls[0].className = 'diff save'; diffEls[1].textContent = '多支出 ¥' + diff.toLocaleString(); diffEls[1].className = 'diff cost'; }
+  else if (diff === 0) { diffEls[0].textContent = '—'; diffEls[0].className = 'diff'; diffEls[1].textContent = '—'; diffEls[1].className = 'diff'; }
+}
+
+// ========================================================================
+// 内容创作工作室
+// ========================================================================
+
+// ---- 模板定义 ----
+var TEMPLATES = [
+  {
+    id: 'salary-compare',
+    title: '你 vs 老板薪资',
+    desc: '对比你和老板的年收入',
+    icon: '⚔️',
+    fields: [
+      { key: 'yourSalary', label: '你的年薪 (¥)', default: 80000, type: 'range', min: 0, max: 500000, step: 12000 },
+      { key: 'bossSalary', label: '老板年薪 (¥)', default: 600000, type: 'range', min: 100000, max: 2000000, step: 50000 }
+    ]
+  },
+  {
+    id: 'hourly-wage',
+    title: '时薪大比拼',
+    desc: '一小时值多少钱',
+    icon: '⏰',
+    fields: [
+      { key: 'yourSalary', label: '你的年薪 (¥)', default: 80000, type: 'range', min: 0, max: 500000, step: 12000 },
+      { key: 'bossSalary', label: '老板年薪 (¥)', default: 600000, type: 'range', min: 100000, max: 2000000, step: 50000 }
+    ]
+  },
+  {
+    id: 'boss-days',
+    title: '你干一年=老板干几天',
+    desc: '换算成天数的暴击对比',
+    icon: '📅',
+    fields: [
+      { key: 'yourSalary', label: '你的年薪 (¥)', default: 80000, type: 'range', min: 0, max: 500000, step: 12000 },
+      { key: 'bossSalary', label: '老板年薪 (¥)', default: 600000, type: 'range', min: 100000, max: 2000000, step: 50000 }
+    ]
+  },
+  {
+    id: 'social-insurance',
+    title: '社保差距',
+    desc: '老板交的社保比你多多少',
+    icon: '🛡️',
+    fields: [
+      { key: 'yourSalary', label: '你的年薪 (¥)', default: 80000, type: 'range', min: 0, max: 500000, step: 12000 },
+      { key: 'bossSalary', label: '老板年薪 (¥)', default: 600000, type: 'range', min: 100000, max: 2000000, step: 50000 }
+    ]
+  },
+  {
+    id: 'industry-boss',
+    title: '各行业老板收入排行',
+    desc: '哪个行业老板最赚钱',
+    icon: '🏆',
+    fields: [
+      { key: 'industry', label: '你的行业', default: '文旅活动策划', type: 'text' },
+      { key: 'industrySalary', label: '你行业平均年薪', default: 80000, type: 'range', min: 0, max: 500000, step: 12000 }
+    ]
+  },
+  {
+    id: 'boss-tax',
+    title: '老板税前 vs 税后',
+    desc: '表面风光，到手多少',
+    icon: '💰',
+    fields: [
+      { key: 'bossSalary', label: '老板税前年薪', default: 600000, type: 'range', min: 100000, max: 2000000, step: 50000 }
+    ]
+  },
+  {
+    id: 'team-cost',
+    title: '公司最贵的5个人',
+    desc: '团队薪资可视化',
+    icon: '👥',
+    fields: [
+      { key: 'totalCost', label: '团队总年薪 (¥)', default: 400000, type: 'range', min: 50000, max: 2000000, step: 50000 },
+      { key: 'people', label: '员工人数', default: 5, type: 'range', min: 1, max: 20, step: 1 }
+    ]
+  },
+  {
+    id: 'raise-impact',
+    title: '加薪1000，公司成本增多少',
+    desc: '不算不知道',
+    icon: '📈',
+    fields: [
+      { key: 'currentSalary', label: '当前月薪 (¥)', default: 8000, type: 'range', min: 3000, max: 50000, step: 1000 },
+      { key: 'raiseAmount', label: '加薪金额 (¥)', default: 1000, type: 'range', min: 500, max: 10000, step: 500 }
+    ]
+  },
+  {
+    id: 'event-planner',
+    title: '文旅策划人薪资揭秘',
+    desc: '你的行业专属版',
+    icon: '🎪',
+    fields: [
+      { key: 'yourSalary', label: '你的年薪 (¥)', default: 60000, type: 'range', min: 0, max: 500000, step: 12000 },
+      { key: 'bossSalary', label: '老板年薪 (¥)', default: 500000, type: 'range', min: 100000, max: 2000000, step: 50000 }
+    ]
+  },
+  {
+    id: 'badminton',
+    title: '打羽毛球=省了多少钱',
+    desc: '羽毛球人的隐藏福利',
+    icon: '🏸',
+    fields: [
+      { key: 'hoursPerWeek', label: '每周打球时长(h)', default: 4, type: 'range', min: 0, max: 20, step: 1 },
+      { key: 'courtFee', label: '场地费/小时(¥)', default: 80, type: 'range', min: 0, max: 200, step: 10 }
+    ]
+  }
+];
+
+// ---- 额外文案 ----
+var CAPTION_VARIANTS = {};
+
+function generateCaptions(templateId, data) {
+  var tpl = TEMPLATES.find(function(t){ return t.id === templateId; });
+  if (!tpl) return ['选择模板后自动生成配文'];
+  var captions = [];
+
+  switch (templateId) {
+    case 'salary-compare': {
+      var ratio = data.bossSalary > 0 ? Math.round(data.bossSalary / Math.max(data.yourSalary, 1)) : 0;
+      captions = [
+        '你辛辛苦苦干一年，老板几天就赚回来了💰\n你的年薪：¥' + data.yourSalary.toLocaleString() + '\n老板年薪：¥' + data.bossSalary.toLocaleString() + '\n差距：' + ratio + '倍\n\n#老板薪资 #职场真相 #打工人',
+        '同一个公司，不同的命😅\n你的时薪 vs 老板时薪，差距有多大？\n评论告诉我你的行业👇\n\n#职场 #薪资对比 #搞钱',
+        '老板说公司不赚钱，但数据不会骗人📊\n一年营收' + (data.bossSalary * 2).toLocaleString() + '，老板自己拿' + data.bossSalary.toLocaleString() + '\n打工人醒醒吧\n\n#职场干货 #薪资透明 #副业'
+      ];
+      break;
+    }
+    case 'hourly-wage': {
+      var yourHour = Math.round(data.yourSalary / 250 / 8);
+      var bossHour = Math.round(data.bossSalary / 250 / 8);
+      captions = [
+        '换算成时薪，你还想加班吗？⏰\n你的时薪：¥' + yourHour + '/小时\n老板时薪：¥' + bossHour + '/小时\n差距：' + Math.round(bossHour / Math.max(yourHour,1)) + '倍\n\n#时薪 #加班 #职场人生存指南',
+        '一杯奶茶钱 = 你半小时工资💰\n但只是老板的3分钟\n这就是现实\n\n#搞钱 #副业 #职场',
+        '别只盯着年薪，算算时薪更扎心💔\n你的时薪¥' + yourHour + '\n老板时薪¥' + bossHour + '\n你的时间真的值钱吗？\n\n#个人成长 #职场思维'
+      ];
+      break;
+    }
+    case 'boss-days': {
+      var yourDay = Math.round(data.yourSalary / 250);
+      var days = data.bossSalary > 0 ? Math.round(data.bossSalary / Math.max(yourDay, 1)) : 0;
+      captions = [
+        '你干一整年 = 老板干' + days + '天🔥\n没错，就' + days + '天\n剩下的300多天你都在给他打工\n\n#职场真相 #打工人 #搞钱',
+        '假设你和老板同时开始干活：\n你：365天\n老板：' + days + '天\n剩下的日子他在度假⛱️ 你在搬砖🧱\n\n#职场 #薪资 #人生感悟',
+        '老板的' + days + '天 = 你的365天📅\n这账算完你还想当老板吗？\n\n#创业 #老板 #职场干货'
+      ];
+      break;
+    }
+    case 'social-insurance': {
+      var yourIns = Math.round(data.yourSalary * 0.25);
+      var bossIns = Math.round(data.bossSalary * 0.25);
+      captions = [
+        '同样是交社保，差距这么大😱\n你按¥' + data.yourSalary.toLocaleString() + '交：¥' + yourIns.toLocaleString() + '/年\n老板按¥' + data.bossSalary.toLocaleString() + '交：¥' + bossIns.toLocaleString() + '/年\n老了以后领的养老金能一样吗？\n\n#社保 #养老金 #职场干货',
+        '交社保的时候按最低标准\n但老板给自己交的时候…\n懂的都懂🤫\n\n#社保 #职场真相 #打工人',
+        '社保基数差' + Math.round(data.bossSalary / Math.max(data.yourSalary,1)) + '倍，养老金差多少？\n趁年轻多搞钱才是正解💪\n\n#副业 #理财 #养老'
+      ];
+      break;
+    }
+    case 'industry-boss': {
+      captions = [
+        data.industry + '的老板一年赚多少？\n说出来你可能不信...\n\n你在哪个行业？评论区告诉我👇\n\n#行业薪资 #老板 #各行业收入',
+        '行业选得好，老板赚钱早💰\n' + data.industry + '行业平均年薪¥' + (data.industrySalary || 80000).toLocaleString() + '\n你拖后腿了吗？\n\n#行业 #薪资水平 #搞钱',
+        '盘点各行业老板收入排行榜🏆\n' + data.industry + '排第几？\n你的行业上榜了吗？\n\n#行业分析 #职场 #大数据'
+      ];
+      break;
+    }
+    case 'event-planner': {
+      captions = [
+        '文旅活动策划人的薪资真相🎪\n你：¥' + data.yourSalary.toLocaleString() + '/年\n老板：¥' + data.bossSalary.toLocaleString() + '/年\n策划一场活动赚的钱，90%进了老板口袋\n\n#文旅 #活动策划 #职场',
+        '做过文旅策划的都懂：\n方案写了几十版，执行熬了无数夜\n老板轻轻松松签个字就把钱赚了😅\n\n#文旅行业 #活动策划 #打工人',
+        '活动策划人的自我修养：\n用老板1%的收入，干100%的活💪\n你的行业薪资合理吗？评论区见👇\n\n#活动策划 #文旅 #职场'
+      ];
+      break;
+    }
+    case 'badminton': {
+      var yearlyCost = data.hoursPerWeek * data.courtFee * 48;
+      var savings = yearlyCost > 0 ? '每年打球花费 ¥' + yearlyCost.toLocaleString() : '免费场地？血赚！';
+      captions = [
+        '打羽毛球的人，一年能省多少钱？🏸\n每周打' + data.hoursPerWeek + '小时\n' + (data.courtFee > 0 ? '场地费¥' + data.courtFee + '/小时 ≈ ¥' + yearlyCost.toLocaleString() + '/年' : '免费场地！血赚！') + '\n比去健身房划算多了！\n\n#羽毛球 #运动 #省钱',
+        '羽毛球人的快乐你不懂🏸\n花最少的钱，得到最多的多巴胺\n而且——不用看老板脸色！\n\n#羽毛球 #打工人 #解压',
+        '为什么建议打工人打羽毛球？🏸\n省钱！解压！还能认识新朋友！\n比起请客吃饭，打球才是性价比之王👑\n\n#羽毛球 #职场 #社交'
+      ];
+      break;
+    }
+    case 'boss-tax': {
+      var estimatedTax = data.bossSalary > 500000 ? Math.round(data.bossSalary * 0.35) : Math.round(data.bossSalary * 0.25);
+      var afterTax = data.bossSalary - estimatedTax;
+      captions = [
+        '老板表面年薪百万，到手其实...💰\n税前：¥' + data.bossSalary.toLocaleString() + '\n税后：约¥' + afterTax.toLocaleString() + '\n少了' + Math.round(estimatedTax / data.bossSalary * 100) + '%！\n看到这里心里平衡了吗😏\n\n#个人所得税 #老板 #搞钱',
+        '税前风光无限，税后想哭🥲\n¥' + data.bossSalary.toLocaleString() + '的工资\n交税交掉一台车\n\n#个税 #职场 #薪资',
+        '你以为老板抠门？\n其实他拿到手也没那么多😅\n税前¥' + data.bossSalary.toLocaleString() + ' → 税后¥' + afterTax.toLocaleString() + '\n\n#工资 #个人所得税'
+      ];
+      break;
+    }
+    case 'team-cost': {
+      var avgSalary = data.people > 0 ? Math.round(data.totalCost / data.people) : 0;
+      captions = [
+        data.people + '个人，年薪¥' + data.totalCost.toLocaleString() + '\n人均¥' + avgSalary.toLocaleString() + '/年\n老板看到这个数字的时候在想什么？🤔\n\n#团队 #薪资 #企业管理',
+        '如果你的团队年成本¥' + data.totalCost.toLocaleString() + '\n你会怎么分配？\n评论区聊聊👇\n\n#管理 #团队 #创业',
+        '一个' + data.people + '人的小团队\n一年人力成本¥' + data.totalCost.toLocaleString() + '\n所以老板抠不是没有道理的😅\n\n#创业 #小团队 #成本'
+      ];
+      break;
+    }
+    case 'raise-impact': {
+      var annualRaise = data.raiseAmount * 12;
+      var totalCost = Math.round(annualRaise * 1.25);
+      captions = [
+        '月薪加¥' + data.raiseAmount.toLocaleString() + '，公司实际多花多少？\n表面：¥' + annualRaise.toLocaleString() + '/年\n实际（含社保）：¥' + totalCost.toLocaleString() + '/年\n多出来的25%去哪了？🤷\n\n#加薪 #社保 #职场',
+        '跟老板提加薪¥' + data.raiseAmount.toLocaleString() + '/月\n老板内心OS：又要多花¥' + totalCost.toLocaleString() + '/年😰\n所以——把你的价值说出来！\n\n#加薪 #职场攻略 #谈薪',
+        '加薪¥' + data.raiseAmount.toLocaleString() + ' vs 跳槽涨薪\n哪个更划算？\n算上隐形成本，跳槽可能更香🔥\n\n#跳槽 #加薪 #职场'
+      ];
+      break;
+    }
+    default: {
+      captions = ['数据会说话 📊 你的薪资合理吗？\n\n#职场 #薪资 #搞钱', '算完这笔账，你还想在这家公司待吗？🤔\n\n#职场真相 #打工人 #副业'];
+    }
+  }
+  return captions;
+}
+
+// ---- 卡片渲染 ----
+var activeTemplateId = 'salary-compare';
+var templateData = {};
+var currentCaptions = [];
+var captionIndex = 0;
+
+// Card dimensions (logical)
+var CARD_W = 900;
+var CARD_H = 1200;
+
+function getTemplateData(tplId) {
+  var tpl = TEMPLATES.find(function(t){ return t.id === tplId; });
+  if (!tpl) return {};
+  var data = {};
+  tpl.fields.forEach(function(f){
+    if (templateData[tplId] && templateData[tplId][f.key] !== undefined) {
+      data[f.key] = templateData[tplId][f.key];
+    } else {
+      data[f.key] = f.default;
+    }
+  });
+  return data;
+}
+
+function renderCard(tplId) {
+  var data = getTemplateData(tplId);
+  var dc = $('cardCanvas');
+  var dpr = window.devicePixelRatio || 1;
+  var wrap = dc.parentElement;
+  var maxW = Math.min(wrap.clientWidth, 360);
+  var displayW = maxW;
+  var displayH = Math.round(displayW * 4 / 3);
+  dc.style.width = displayW + 'px';
+  dc.style.height = displayH + 'px';
+  dc.width = CARD_W * dpr;
+  dc.height = CARD_H * dpr;
+  var c = dc.getContext('2d');
+  c.scale(dpr, dpr);
+
+  // Clear
+  c.clearRect(0, 0, CARD_W, CARD_H);
+
+  switch (tplId) {
+    case 'salary-compare': drawSalaryCompare(c, data); break;
+    case 'hourly-wage': drawHourlyWage(c, data); break;
+    case 'boss-days': drawBossDays(c, data); break;
+    case 'social-insurance': drawSocialInsurance(c, data); break;
+    case 'industry-boss': drawIndustryBoss(c, data); break;
+    case 'boss-tax': drawBossTax(c, data); break;
+    case 'team-cost': drawTeamCost(c, data); break;
+    case 'raise-impact': drawRaiseImpact(c, data); break;
+    case 'event-planner': drawEventPlanner(c, data); break;
+    case 'badminton': drawBadminton(c, data); break;
+    default: drawSalaryCompare(c, data);
   }
 }
 
-// ===== Tabs =====
+// ---- 卡片绘制函数 ----
+
+function drawBackground(c, color1, color2) {
+  var grad = c.createLinearGradient(0, 0, 0, CARD_H);
+  grad.addColorStop(0, color1 || '#1a365d');
+  grad.addColorStop(1, color2 || '#2c5282');
+  c.fillStyle = grad;
+  c.fillRect(0, 0, CARD_W, CARD_H);
+}
+
+function drawBottomBar(c, text) {
+  c.fillStyle = 'rgba(255,255,255,0.08)';
+  c.fillRect(0, CARD_H - 50, CARD_W, 50);
+  c.fillStyle = 'rgba(255,255,255,0.4)';
+  c.font = '13px "PingFang SC","Microsoft YaHei",sans-serif';
+  c.textAlign = 'center';
+  c.fillText(text || '老板薪资可视化 · 内容工坊', CARD_W/2, CARD_H - 18);
+}
+
+function drawTitle(c, title, subtitle, y) {
+  c.fillStyle = '#fff';
+  c.font = 'bold 32px "PingFang SC","Microsoft YaHei",sans-serif';
+  c.textAlign = 'center';
+  c.fillText(title, CARD_W/2, y || 100);
+  if (subtitle) {
+    c.fillStyle = 'rgba(255,255,255,0.7)';
+    c.font = '16px "PingFang SC","Microsoft YaHei",sans-serif';
+    c.fillText(subtitle, CARD_W/2, (y || 100) + 36);
+  }
+}
+
+function drawBigNumber(c, num, label, x, y, color) {
+  c.fillStyle = color || '#fff';
+  c.font = 'bold 64px "PingFang SC","Microsoft YaHei",sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'bottom';
+  var text = typeof num === 'number' ? '¥' + num.toLocaleString() : num;
+  c.fillText(text, x, y);
+  if (label) {
+    c.fillStyle = 'rgba(255,255,255,0.7)';
+    c.font = '16px "PingFang SC","Microsoft YaHei",sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'top';
+    c.fillText(label, x, y + 10);
+  }
+  c.textBaseline = 'alphabetic';
+}
+
+function wrapText(c, text, x, y, maxW, lineHeight) {
+  var chars = text.split('');
+  var line = '';
+  var ly = y;
+  for (var i = 0; i < chars.length; i++) {
+    var test = line + chars[i];
+    if (c.measureText(test).width > maxW && line.length > 0) {
+      c.fillText(line, x, ly);
+      line = chars[i];
+      ly += lineHeight;
+    } else {
+      line = test;
+    }
+  }
+  if (line) c.fillText(line, x, ly);
+}
+
+// ---- 模板1: 薪资对比 ----
+function drawSalaryCompare(c, data) {
+  drawBackground(c, '#1a365d', '#2b6cb0');
+  c.fillStyle = 'rgba(255,255,255,0.06)';
+  for (var i = 0; i < 6; i++) {
+    c.beginPath(); c.arc(CARD_W/2, CARD_H/2, 200 + i*60, 0, Math.PI*2); c.strokeStyle = 'rgba(255,255,255,0.04)'; c.lineWidth = 1; c.stroke();
+  }
+  drawTitle(c, '你 vs 老板', '一年收入对比', 120);
+
+  var ratio = data.bossSalary > 0 && data.yourSalary > 0 ? Math.round(data.bossSalary / data.yourSalary) : 0;
+  var cx = CARD_W/2;
+
+  // Your salary (left)
+  drawBigNumber(c, data.yourSalary, '💰 你的年薪', cx - 180, 500);
+  // VS
+  c.fillStyle = 'rgba(255,255,255,0.3)';
+  c.font = 'bold 28px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('VS', cx, 450);
+
+  // Boss salary (right)
+  drawBigNumber(c, data.bossSalary, '👔 老板年薪', cx + 180, 500);
+
+  // Divider line
+  c.beginPath(); c.moveTo(cx, 550); c.lineTo(cx, 700); c.strokeStyle = 'rgba(255,255,255,0.1)'; c.lineWidth = 1; c.stroke();
+
+  // Ratio highlight
+  c.fillStyle = '#fbd38d';
+  c.font = 'bold 72px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText(ratio + 'x', cx, 680);
+  c.fillStyle = 'rgba(255,255,255,0.8)';
+  c.font = '18px "PingFang SC"';
+  c.fillText('老板是你收入的 ' + ratio + ' 倍', cx, 720);
+
+  drawBottomBar(c, '你的行业薪资合理吗？评论区见');
+}
+
+// ---- 模板2: 时薪 ----
+function drawHourlyWage(c, data) {
+  drawBackground(c, '#22543d', '#276749');
+
+  c.fillStyle = 'rgba(255,255,255,0.05)';
+  for (var i = 0; i < 8; i++) {
+    c.beginPath(); c.arc(CARD_W/2, CARD_H/2, 150 + i*50, 0, Math.PI*2); c.strokeStyle = 'rgba(255,255,255,0.03)'; c.lineWidth = 1; c.stroke();
+  }
+
+  drawTitle(c, '⏰ 时薪大比拼', '按每年250个工作日、每天8小时计算', 120);
+
+  var yourHour = Math.round(data.yourSalary / 250 / 8);
+  var bossHour = Math.round(data.bossSalary / 250 / 8);
+  var ratio = bossHour > 0 && yourHour > 0 ? Math.round(bossHour / yourHour) : 0;
+  var cx = CARD_W/2;
+
+  drawBigNumber(c, '¥' + yourHour, '你的时薪', cx - 180, 480);
+  drawBigNumber(c, '¥' + bossHour, '老板时薪', cx + 180, 480);
+
+  c.fillStyle = 'rgba(255,255,255,0.2)';
+  c.font = '24px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('VS', cx, 420);
+
+  // Comparison
+  c.fillStyle = '#fbd38d';
+  c.font = 'bold 64px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText(ratio + 'x', cx, 660);
+  c.fillStyle = 'rgba(255,255,255,0.8)';
+  c.font = '18px "PingFang SC"';
+  c.fillText('老板一小时 = 你干 ' + ratio + ' 小时', cx, 700);
+
+  // Hourly wage reference
+  var items = [
+    {label: '一杯奶茶', cost: 15, time: Math.round(15/Math.max(yourHour,1)*60)},
+    {label: '一顿火锅', cost: 150, time: Math.round(150/Math.max(yourHour,1)*60)},
+    {label: '一件大衣', cost: 500, time: Math.round(500/Math.max(yourHour,1)*60)}
+  ];
+  c.fillStyle = 'rgba(255,255,255,0.6)';
+  c.font = '13px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('你买这些需要工作多久？', cx, 800);
+  items.forEach(function(item, i){
+    c.fillStyle = 'rgba(255,255,255,0.5)';
+    c.font = '12px "PingFang SC"';
+    c.fillText(item.label + ' ¥' + item.cost + ' → ' + item.time + '分钟', cx - 180 + i*180, 840);
+  });
+
+  drawBottomBar(c);
+}
+
+// ---- 模板3: 一年顶几天 ----
+function drawBossDays(c, data) {
+  drawBackground(c, '#5a1a52', '#7c2d6e');
+
+  c.fillStyle = 'rgba(255,255,255,0.04)';
+  for (var i = 0; i < 10; i++) {
+    c.beginPath(); c.arc(CARD_W/2, CARD_H/3, 100 + i*40, 0, Math.PI*2); c.strokeStyle = 'rgba(255,255,255,0.03)'; c.lineWidth = 1; c.stroke();
+  }
+
+  drawTitle(c, '📅 你干一年 = 老板干几天？', '换算成人生的暴击', 120);
+
+  var yourDay = Math.round(data.yourSalary / 250);
+  var bossDays = data.bossSalary > 0 && yourDay > 0 ? Math.round(data.bossSalary / yourDay) : 0;
+
+  c.fillStyle = '#fbd38d';
+  c.font = 'bold 96px "PingFang SC","Microsoft YaHei",sans-serif';
+  c.textAlign = 'center';
+  c.fillText(bossDays + ' 天', CARD_W/2, 500);
+
+  c.fillStyle = 'rgba(255,255,255,0.7)';
+  c.font = '20px "PingFang SC"';
+  c.fillText('老板只需要工作 ' + bossDays + ' 天', CARD_W/2, 540);
+
+  c.fillStyle = 'rgba(255,255,255,0.15)';
+  c.font = '16px "PingFang SC"';
+  c.fillText('而你，需要工作 365 天', CARD_W/2, 580);
+
+  // Bar visualization
+  var barY = 680;
+  c.fillStyle = 'rgba(255,255,255,0.1)';
+  c.fillRect(100, barY, 700, 30);
+  var barW = Math.min(700, Math.round(700 * bossDays / 365));
+  c.fillStyle = '#fbd38d';
+  c.fillRect(100, barY, barW, 30);
+  c.fillStyle = '#fff';
+  c.font = 'bold 14px "PingFang SC"';
+  c.textAlign = 'left';
+  c.fillText('👔 老板 (' + bossDays + '天)', 110, barY + 22);
+  c.textAlign = 'right';
+  c.fillText('🧑‍💻 你 (365天)', 790, barY + 22);
+
+  c.fillStyle = 'rgba(255,255,255,0.5)';
+  c.font = '14px "PingFang SC"';
+  c.textAlign = 'center';
+  var remaining = 365 - bossDays;
+  c.fillText('每年有 ' + remaining + ' 天你在给老板白干', CARD_W/2, 770);
+
+  drawBottomBar(c);
+}
+
+// ---- 模板4: 社保差距 ----
+function drawSocialInsurance(c, data) {
+  drawBackground(c, '#7b341e', '#9c4221');
+
+  drawTitle(c, '🛡️ 你和老板的社保差距', '同样25%费率，基数大不同', 120);
+
+  var yourIns = Math.round(data.yourSalary * 0.25);
+  var bossIns = Math.round(data.bossSalary * 0.25);
+  var diff = bossIns - yourIns;
+  var cx = CARD_W/2;
+
+  c.fillStyle = 'rgba(255,255,255,0.1)';
+  c.fillRect(60, 250, 360, 180);
+  c.fillRect(CARD_W - 420, 250, 360, 180);
+
+  drawBigNumber(c, '¥' + yourIns.toLocaleString(), '你的社保/年', cx - 180, 380, '#fbd38d');
+  drawBigNumber(c, '¥' + bossIns.toLocaleString(), '老板社保/年', cx + 180, 380, '#fbd38d');
+
+  c.fillStyle = '#fff';
+  c.font = 'bold 28px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('VS', cx, 320);
+
+  // Diff highlight
+  c.fillStyle = '#ffd700';
+  c.font = 'bold 56px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('¥' + diff.toLocaleString(), cx, 600);
+  c.fillStyle = 'rgba(255,255,255,0.8)';
+  c.font = '18px "PingFang SC"';
+  c.fillText('你比老板少交的社保金额', cx, 640);
+
+  // Info
+  c.fillStyle = 'rgba(255,255,255,0.5)';
+  c.font = '13px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('你的基数：¥' + data.yourSalary.toLocaleString(), cx - 180, 720);
+  c.fillText('老板基数：¥' + data.bossSalary.toLocaleString(), cx + 180, 720);
+
+  c.fillStyle = 'rgba(255,255,255,0.6)';
+  c.font = '15px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('→ 老了以后养老金差距更大 ←', cx, 800);
+
+  drawBottomBar(c);
+}
+
+// ---- 模板5: 行业排行 ----
+function drawIndustryBoss(c, data) {
+  drawBackground(c, '#1a365d', '#2b6cb0');
+
+  drawTitle(c, '🏆 各行业老板收入排行', '你的行业排第几？', 100);
+
+  var industries = [
+    {name: '互联网/IT', salary: 1200000, highlight: false},
+    {name: '金融/投资', salary: 1000000, highlight: false},
+    {name: '房地产', salary: 800000, highlight: false},
+    {name: data.industry || '文旅活动策划', salary: (data.industrySalary || 80000) * 6, highlight: true},
+    {name: '制造业', salary: 500000, highlight: false},
+    {name: '餐饮/零售', salary: 400000, highlight: false}
+  ];
+
+  industries.sort(function(a,b){ return b.salary - a.salary; });
+
+  var barMaxW = 600;
+  var maxSal = industries[0].salary;
+  var startY = 220;
+
+  industries.forEach(function(ind, i){
+    var y = startY + i * 130;
+    var barW = Math.round(barMaxW * ind.salary / maxSal);
+
+    // Rank number
+    c.fillStyle = i < 3 ? '#fbd38d' : 'rgba(255,255,255,0.5)';
+    c.font = 'bold 22px "PingFang SC"';
+    c.textAlign = 'left';
+    c.fillText('#' + (i+1), 60, y + 40);
+
+    // Industry name
+    c.fillStyle = ind.highlight ? '#fbd38d' : '#fff';
+    c.font = ind.highlight ? 'bold 18px "PingFang SC"' : '16px "PingFang SC"';
+    c.textAlign = 'left';
+    c.fillText(ind.name, 110, y + 40);
+
+    // Bar bg
+    c.fillStyle = 'rgba(255,255,255,0.08)';
+    c.fillRect(110, y + 50, barMaxW, 36);
+
+    // Bar
+    c.fillStyle = ind.highlight ? '#fbd38d' : 'rgba(255,255,255,0.3)';
+    c.fillRect(110, y + 50, barW, 36);
+
+    // Salary
+    c.fillStyle = ind.highlight ? '#fbd38d' : 'rgba(255,255,255,0.6)';
+    c.font = ind.highlight ? 'bold 20px "PingFang SC"' : '16px "PingFang SC"';
+    c.textAlign = 'left';
+    c.fillText('¥' + (ind.salary/10000).toFixed(0) + '万', Math.min(120 + barW, 400), y + 78);
+
+    // Highlight arrow
+    if (ind.highlight) {
+      c.fillStyle = '#fbd38d';
+      c.font = '14px "PingFang SC"';
+      c.textAlign = 'right';
+      c.fillText('← 你的行业', 710, y + 40);
+    }
+  });
+
+  drawBottomBar(c, '你的行业排第几？评论区告诉我');
+}
+
+// ---- 模板6: 税前税后 ----
+function drawBossTax(c, data) {
+  drawBackground(c, '#744210', '#975A16');
+
+  drawTitle(c, '💰 老板税前 vs 税后', '表面风光，到手多少？', 120);
+
+  var salary = data.bossSalary;
+  var taxRate = 0.25;
+  if (salary > 300000) taxRate = 0.30;
+  if (salary > 500000) taxRate = 0.35;
+  if (salary > 1000000) taxRate = 0.40;
+  var tax = Math.round(salary * taxRate);
+  var after = salary - tax;
+
+  var cx = CARD_W/2;
+
+  // Before
+  c.fillStyle = 'rgba(255,255,255,0.1)';
+  c.fillRect(60, 250, 340, 140);
+  drawBigNumber(c, '¥' + salary.toLocaleString(), '税前年薪', cx - 170, 340, '#fff');
+
+  // After
+  c.fillStyle = 'rgba(255,255,255,0.1)';
+  c.fillRect(CARD_W - 400, 250, 340, 140);
+  drawBigNumber(c, '¥' + after.toLocaleString(), '税后到手', cx + 170, 340, '#fbd38d');
+
+  c.fillStyle = 'rgba(255,255,255,0.2)';
+  c.font = '24px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('→ 交税后', 680, 340);
+
+  // Tax breakdown
+  c.fillStyle = 'rgba(255,255,255,0.1)';
+  c.fillRect(150, 480, 600, 100);
+
+  c.fillStyle = '#fff';
+  c.font = 'bold 20px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('要交的税', cx, 520);
+  c.fillStyle = '#fc8181';
+  c.font = 'bold 48px "PingFang SC"';
+  c.fillText('- ¥' + tax.toLocaleString(), cx, 570);
+
+  // Summary
+  c.fillStyle = '#ffee99';
+  c.font = 'bold 22px "PingFang SC"';
+  c.fillText('到手只剩 ' + Math.round(after/salary*100) + '%', cx, 680);
+
+  c.fillStyle = 'rgba(255,255,255,0.6)';
+  c.font = '15px "PingFang SC"';
+  c.fillText('（综合税率约 ' + Math.round(taxRate*100) + '%）', cx, 715);
+
+  // Visual: water flow
+  c.fillStyle = 'rgba(255,255,255,0.1)';
+  c.fillRect(200, 790, 500, 30);
+  c.fillStyle = '#fc8181';
+  var taxW = Math.round(500 * tax / salary);
+  c.fillRect(200, 790, taxW, 30);
+  c.fillStyle = '#fbd38d';
+  c.fillRect(200 + taxW, 790, 500 - taxW, 30);
+  c.fillStyle = 'rgba(255,255,255,0.4)';
+  c.font = '12px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('🧾 交税 (' + Math.round(taxRate*100) + '%)                    💰 到手 (' + Math.round((salary-tax)/salary*100) + '%)', cx, 850);
+
+  drawBottomBar(c);
+}
+
+// ---- 模板7: 团队成本 ----
+function drawTeamCost(c, data) {
+  drawBackground(c, '#234e52', '#2C7A7B');
+
+  drawTitle(c, '👥 公司最贵的' + data.people + '个人', '一年烧掉多少钱', 120);
+
+  var avgPerson = data.people > 0 ? Math.round(data.totalCost / data.people) : 0;
+  var cx = CARD_W/2;
+
+  // Total
+  drawBigNumber(c, '¥' + data.totalCost.toLocaleString(), data.people + '人 · 年薪总额', cx, 380);
+
+  // Average
+  c.fillStyle = 'rgba(255,255,255,0.08)';
+  c.fillRect(150, 450, 600, 80);
+  c.fillStyle = 'rgba(255,255,255,0.6)';
+  c.font = '16px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('人均年薪', cx, 488);
+  c.fillStyle = '#fff';
+  c.font = 'bold 36px "PingFang SC"';
+  c.fillText('¥' + avgPerson.toLocaleString(), cx, 525);
+
+  // People visualization
+  var ppl = Math.min(data.people, 10);
+  var dotSize = 40;
+  var gap = 10;
+  var totalW = ppl * dotSize + (ppl-1) * gap;
+  var startX = (CARD_W - totalW) / 2;
+  var dotY = 640;
+
+  for (var i = 0; i < ppl; i++) {
+    var x = startX + i * (dotSize + gap);
+    c.fillStyle = i === 0 ? '#fbd38d' : 'rgba(255,255,255,0.2)';
+    c.beginPath();
+    c.arc(x + dotSize/2, dotY, dotSize/2, 0, Math.PI*2);
+    c.fill();
+    if (i === 0) {
+      c.fillStyle = '#744210';
+      c.font = '16px "PingFang SC"';
+      c.textAlign = 'center';
+      c.fillText('🧑‍💼', x + dotSize/2, dotY + 6);
+    }
+  }
+
+  c.fillStyle = 'rgba(255,255,255,0.5)';
+  c.font = '13px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('● 最贵的那个人占总成本的 ' + (ppl > 0 ? Math.round(100/ppl) : 0) + '%', cx, 730);
+
+  // Insight
+  c.fillStyle = 'rgba(255,255,255,0.7)';
+  c.font = '16px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('管理好人力成本 = 公司多活几年', cx, 800);
+
+  drawBottomBar(c);
+}
+
+// ---- 模板8: 加薪影响 ----
+function drawRaiseImpact(c, data) {
+  drawBackground(c, '#1a202c', '#2d3748');
+
+  drawTitle(c, '📈 加薪¥' + data.raiseAmount.toLocaleString() + '/月', '公司实际多花多少钱？', 120);
+
+  var annualRaise = data.raiseAmount * 12;
+  var totalCost = Math.round(annualRaise * 1.25);
+  var extra = totalCost - annualRaise;
+  var cx = CARD_W/2;
+
+  // Apparent
+  c.fillStyle = 'rgba(255,255,255,0.08)';
+  c.fillRect(100, 250, 310, 160);
+  c.fillStyle = 'rgba(255,255,255,0.6)';
+  c.font = '16px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('表面增加', cx - 155, 290);
+  c.fillStyle = '#fff';
+  c.font = 'bold 52px "PingFang SC"';
+  c.fillText('¥' + annualRaise.toLocaleString(), cx - 155, 380);
+  c.fillStyle = 'rgba(255,255,255,0.4)';
+  c.font = '14px "PingFang SC"';
+  c.fillText('/年', cx - 155 + 150, 380);
+
+  // Arrow
+  c.fillStyle = 'rgba(255,255,255,0.3)';
+  c.font = '32px "PingFang SC"';
+  c.fillText('→', cx, 350);
+
+  // Actual
+  c.fillStyle = 'rgba(255,255,255,0.08)';
+  c.fillRect(CARD_W - 410, 250, 310, 160);
+  c.fillStyle = 'rgba(255,255,255,0.6)';
+  c.font = '16px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('实际成本', cx + 155, 290);
+  c.fillStyle = '#fc8181';
+  c.font = 'bold 52px "PingFang SC"';
+  c.fillText('¥' + totalCost.toLocaleString(), cx + 155, 380);
+  c.fillStyle = 'rgba(255,255,255,0.4)';
+  c.font = '14px "PingFang SC"';
+  c.fillText('/年', cx + 155 + 150, 380);
+
+  // Breakdown
+  c.fillStyle = 'rgba(255,255,255,0.1)';
+  c.fillRect(150, 480, 600, 120);
+
+  c.fillStyle = 'rgba(255,255,255,0.6)';
+  c.font = '16px "PingFang SC"';
+  c.textAlign = 'left';
+  c.fillText('薪资增加：¥' + annualRaise.toLocaleString(), 180, 530);
+  c.fillText('社保增加：¥' + extra.toLocaleString(), 180, 570);
+
+  c.fillStyle = '#fc8181';
+  c.font = 'bold 22px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('多出来的 ' + Math.round(extra/totalCost*100) + '% 是社保', cx, 670);
+
+  c.fillStyle = 'rgba(255,255,255,0.5)';
+  c.font = '14px "PingFang SC"';
+  c.fillText('含养老保险 16% + 医疗 8.5% + 失业 0.5% + 工伤 0.5% + 生育 0.5%', cx, 720);
+
+  drawBottomBar(c);
+}
+
+// ---- 模板9: 文旅策划 ----
+function drawEventPlanner(c, data) {
+  drawBackground(c, '#553C9A', '#6B46C1');
+
+  // Decorative elements
+  c.fillStyle = 'rgba(255,255,255,0.03)';
+  c.font = '120px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('🎪', CARD_W/2, 180);
+
+  drawTitle(c, '文旅活动策划人薪资揭秘', '你被平均了吗？', 80);
+
+  var ratio = data.bossSalary > 0 && data.yourSalary > 0 ? Math.round(data.bossSalary / data.yourSalary) : 0;
+  var cx = CARD_W/2;
+
+  // Your salary
+  c.fillStyle = 'rgba(255,255,255,0.08)';
+  c.fillRect(80, 280, 320, 150);
+  drawBigNumber(c, '¥' + data.yourSalary.toLocaleString(), '🧑‍💻 你的年薪', cx - 170, 380, '#fff');
+
+  // Boss salary
+  c.fillStyle = 'rgba(255,255,255,0.08)';
+  c.fillRect(CARD_W - 400, 280, 320, 150);
+  drawBigNumber(c, '¥' + data.bossSalary.toLocaleString(), '👔 老板年薪', cx + 170, 380, '#fbd38d');
+
+  c.fillStyle = 'rgba(255,255,255,0.2)';
+  c.font = '24px';
+  c.textAlign = 'center';
+  c.fillText('VS', cx, 340);
+
+  // Ratio
+  c.fillStyle = '#fbd38d';
+  c.font = 'bold 56px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText(ratio + '倍', cx, 580);
+  c.fillStyle = 'rgba(255,255,255,0.7)';
+  c.font = '18px "PingFang SC"';
+  c.fillText('你策划一场活动，老板赚 ' + ratio + ' 场', cx, 620);
+
+  // Actionable
+  c.fillStyle = 'rgba(255,255,255,0.1)';
+  c.fillRect(180, 680, 540, 90);
+  c.fillStyle = 'rgba(255,255,255,0.7)';
+  c.font = '16px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('💡 会策划 + 懂执行 + 会算账', cx, 720);
+  c.fillText('你的技能远比你以为的值钱', cx, 755);
+
+  drawBottomBar(c, '文旅策划人，你的薪资合理吗？');
+}
+
+// ---- 模板10: 羽毛球 ----
+function drawBadminton(c, data) {
+  drawBackground(c, '#2A4365', '#2B6CB0');
+
+  c.fillStyle = 'rgba(255,255,255,0.03)';
+  c.font = '100px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('🏸', CARD_W/2, 150);
+
+  drawTitle(c, '打羽毛球 = 省钱又快乐', '球场上的经济学', 80);
+
+  var yearlyCost = data.hoursPerWeek * data.courtFee * 48;
+  var cx = CARD_W/2;
+
+  // Weekly
+  c.fillStyle = 'rgba(255,255,255,0.08)';
+  c.fillRect(100, 260, 700, 100);
+  c.fillStyle = 'rgba(255,255,255,0.6)';
+  c.font = '16px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('每周打球', cx, 300);
+  c.fillStyle = '#fff';
+  c.font = 'bold 40px "PingFang SC"';
+  c.fillText(data.hoursPerWeek + ' 小时', cx, 345);
+
+  // Cost
+  if (data.courtFee > 0) {
+    c.fillStyle = 'rgba(255,255,255,0.08)';
+    c.fillRect(100, 400, 320, 130);
+    c.fillStyle = 'rgba(255,255,255,0.6)';
+    c.font = '15px "PingFang SC"';
+    c.textAlign = 'center';
+    c.fillText('每年场地费', cx - 160, 440);
+    c.fillStyle = '#fbd38d';
+    c.font = 'bold 38px "PingFang SC"';
+    c.fillText('¥' + yearlyCost.toLocaleString(), cx - 160, 510);
+  }
+
+  // Compare with other activities
+  var compares = [
+    {label: '健身房年卡', cost: 4000},
+    {label: '每周聚餐', cost: 150 * 48},
+    {label: '打羽毛球', cost: yearlyCost}
+  ];
+  compares.sort(function(a,b){ return a.cost - b.cost; });
+
+  c.fillStyle = 'rgba(255,255,255,0.08)';
+  c.fillRect(CARD_W - 420, 400, 320, 130);
+  c.fillStyle = 'rgba(255,255,255,0.6)';
+  c.font = '14px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('打工人年度运动消费对比', cx + 160, 435);
+
+  compares.forEach(function(item, i) {
+    var y = 460 + i * 28;
+    c.fillStyle = item.label === '打羽毛球' ? '#fbd38d' : 'rgba(255,255,255,0.5)';
+    c.font = item.label === '打羽毛球' ? 'bold 14px "PingFang SC"' : '13px "PingFang SC"';
+    c.textAlign = 'left';
+    c.fillText(item.label, cx + 40, y);
+    c.textAlign = 'right';
+    c.fillText('¥' + item.cost.toLocaleString() + '/年', cx + 280, y);
+  });
+
+  // Benefits
+  c.fillStyle = 'rgba(255,255,255,0.1)';
+  c.fillRect(100, 600, 700, 90);
+  c.fillStyle = '#fff';
+  c.font = 'bold 18px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('🏸 打羽毛球的好处', cx, 635);
+  c.fillStyle = 'rgba(255,255,255,0.7)';
+  c.font = '14px "PingFang SC"';
+  c.fillText('解压 · 社交 · 省钱 · 不用看老板脸色', cx, 670);
+
+  // Hook
+  c.fillStyle = 'rgba(255,255,255,0.6)';
+  c.font = '16px "PingFang SC"';
+  c.textAlign = 'center';
+  c.fillText('评论区聊聊：你一周打几小时球？', cx, 780);
+
+  drawBottomBar(c);
+}
+
+// ---- 参数编辑 ----
+function renderParams(tplId) {
+  var tpl = TEMPLATES.find(function(t){ return t.id === tplId; });
+  if (!tpl) return;
+  var container = $('paramFields');
+  container.innerHTML = '';
+  tpl.fields.forEach(function(f){
+    var data = getTemplateData(tplId);
+    var val = data[f.key] !== undefined ? data[f.key] : f.default;
+    var row = document.createElement('div');
+    row.className = 'param-row';
+
+    if (f.type === 'range') {
+      row.innerHTML =
+        '<label>' + f.label + '</label>' +
+        '<input type="range" min="' + (f.min||0) + '" max="' + (f.max||1000000) + '" step="' + (f.step||1) + '" value="' + val + '" data-key="' + f.key + '" data-tpl="' + tplId + '">' +
+        '<span style="font-size:12px;color:#2c5282;font-weight:600;min-width:80px;text-align:right" id="paramVal_' + f.key + '">¥' + Number(val).toLocaleString() + '</span>';
+    } else {
+      row.innerHTML =
+        '<label>' + f.label + '</label>' +
+        '<input type="text" value="' + val + '" data-key="' + f.key + '" data-tpl="' + tplId + '" style="flex:1">';
+    }
+    container.appendChild(row);
+
+    var input = row.querySelector('input');
+    input.addEventListener('input', function(e) {
+      var key = e.target.dataset.key;
+      var t = e.target.dataset.tpl;
+      if (!templateData[t]) templateData[t] = {};
+      var newVal = e.target.type === 'range' ? parseInt(e.target.value) : e.target.value;
+      templateData[t][key] = newVal;
+      if (e.target.type === 'range') {
+        var display = document.getElementById('paramVal_' + key);
+        if (display) {
+          display.textContent = (typeof newVal === 'number' && newVal > 0 ? '¥' : '') + Number(newVal).toLocaleString();
+        }
+      }
+      renderCard(tplId);
+      updateCaption(tplId);
+    });
+  });
+}
+
+// ---- 模板选择 ----
+function renderTemplates() {
+  var grid = $('templateGrid');
+  grid.innerHTML = '';
+  TEMPLATES.forEach(function(tpl){
+    var btn = document.createElement('div');
+    btn.className = 'tmpl-btn' + (tpl.id === activeTemplateId ? ' active' : '');
+    btn.dataset.tpl = tpl.id;
+    btn.innerHTML = '<div class="tmpl-title">' + tpl.icon + ' ' + tpl.title + '</div><div class="tmpl-desc">' + tpl.desc + '</div>';
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tmpl-btn').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      activeTemplateId = tpl.id;
+      renderParams(tpl.id);
+      renderCard(tpl.id);
+      updateCaption(tpl.id);
+    });
+    grid.appendChild(btn);
+  });
+}
+
+// ---- 配文 ----
+function updateCaption(tplId) {
+  var data = getTemplateData(tplId);
+  currentCaptions = generateCaptions(tplId, data);
+  captionIndex = 0;
+  showCaption();
+}
+
+function showCaption() {
+  var box = $('captionBox');
+  if (currentCaptions.length > 0) {
+    box.textContent = currentCaptions[captionIndex % currentCaptions.length];
+  } else {
+    box.textContent = '选择模板后自动生成配文';
+  }
+}
+
+// ========================================================================
+// Toast
+// ========================================================================
+function showToast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2500);
+}
+
+// ========================================================================
+// 初始化
+// ========================================================================
+
+var resizeTimer;
+
+function init() {
+  // ---- 模式切换 ----
+  var modeBtns = document.querySelectorAll('.mode-btn');
+  modeBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      modeBtns.forEach(function(b){ b.classList.remove('active'); });
+      this.classList.add('active');
+      var mode = this.dataset.mode;
+      $('calculatorMode').style.display = mode === 'calculator' ? 'block' : 'none';
+      $('studioMode').classList.toggle('active', mode === 'studio');
+      if (mode === 'studio') {
+        // Re-render the card canvas after it becomes visible
+        setTimeout(function(){ renderCard(activeTemplateId); }, 100);
+      }
+    });
+  });
+
+  // ---- 计算器 ----
+  renderEmployees();
+  initTabs();
+  updateAll();
+
+  window.addEventListener('resize', function() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {
+      if ($('calculatorMode').style.display !== 'none') {
+        var d = calc();
+        drawDonut([d.totalSalary, STATE.mode === 'insured' ? d.totalInsurance : 0, Math.max(0, STATE.mode === 'insured' ? d.bossInsured : d.bossUninsured)]);
+      }
+    }, 200);
+  });
+
+  // ---- 内容工作室 ----
+  renderTemplates();
+  renderParams(activeTemplateId);
+
+  // Initialize with event planner template active for user's industry
+  setTimeout(function(){
+    var eventPlannerBtn = document.querySelector('.tmpl-btn[data-tpl="event-planner"]');
+    if (eventPlannerBtn) eventPlannerBtn.click();
+  }, 200);
+
+  // ---- Download ----
+  $('downloadBtn').addEventListener('click', function(){
+    var dc = $('cardCanvas');
+    var link = document.createElement('a');
+    link.download = 'boss_card_' + activeTemplateId + '_' + Date.now() + '.png';
+    link.href = dc.toDataURL('image/png');
+    link.click();
+    showToast('✅ 图片已下载！去小红书发布吧');
+  });
+
+  // ---- Randomize ----
+  $('randomizeBtn').addEventListener('click', function(){
+    var tpl = TEMPLATES.find(function(t){ return t.id === activeTemplateId; });
+    if (!tpl) return;
+    if (!templateData[activeTemplateId]) templateData[activeTemplateId] = {};
+    tpl.fields.forEach(function(f){
+      if (f.type === 'range') {
+        var min = f.min || 0;
+        var max = f.max || 100000;
+        var step = f.step || 1000;
+        var steps = Math.round((max - min) / step);
+        var rand = min + Math.round(Math.random() * steps) * step;
+        templateData[activeTemplateId][f.key] = rand;
+      }
+    });
+    renderParams(activeTemplateId);
+    renderCard(activeTemplateId);
+    updateCaption(activeTemplateId);
+    showToast('🎲 数据已随机更新');
+  });
+
+  // ---- Batch ----
+  $('batchBtn').addEventListener('click', function(){
+    showToast('📚 批量生成功能即将上线，敬请期待');
+  });
+
+  // ---- Copy caption ----
+  $('copyCaptionBtn').addEventListener('click', function(){
+    var text = $('captionBox').textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){
+        showToast('📋 配文已复制！');
+      }).catch(function(){
+        showToast('📋 请手动复制配文');
+      });
+    } else {
+      showToast('📋 请手动复制配文');
+    }
+  });
+
+  // ---- Refresh caption ----
+  $('refreshCaptionBtn').addEventListener('click', function(){
+    if (currentCaptions.length > 0) {
+      captionIndex = (captionIndex + 1) % currentCaptions.length;
+      showCaption();
+      showToast('🔄 已切换文案');
+    }
+  });
+}
+
+// ---- Tab init ----
 function initTabs() {
   var btns = document.querySelectorAll('.tab-btn');
   btns.forEach(function(btn) {
@@ -385,21 +1587,7 @@ function initTabs() {
   });
 }
 
-// ===== Init =====
-renderEmployees();
-initTabs();
-updateAll();
-
-// Handle orientation/resize
-var resizeTimer;
-window.addEventListener('resize', function() {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(function() {
-    var d = calc();
-    var isInsured = STATE.mode === 'insured';
-    drawDonut([d.totalSalary, isInsured ? d.totalInsurance : 0, Math.max(0, isInsured ? d.bossInsured : d.bossUninsured)]);
-  }, 200);
-});
+init();
 
 })();
 </script>
