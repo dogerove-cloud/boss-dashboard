@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>老板薪资可视化</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f0f4f8;color:#1a202c;padding:0 0 40px;min-height:100vh}
+
+.header{background:linear-gradient(135deg,#1a365d,#2c5282);color:#fff;padding:28px 20px 24px;text-align:center}
+.header .tagline{font-size:15px;font-weight:400;opacity:.85;letter-spacing:1px}
+.header .revenue{font-size:42px;font-weight:700;margin:6px 0 2px;letter-spacing:-1px}
+.header .revenue small{font-size:18px;font-weight:400;opacity:.7}
+.header .sub{font-size:13px;opacity:.6}
+
+.container{max-width:480px;margin:0 auto;padding:16px}
+
+.tab-bar{display:flex;background:#e2e8f0;border-radius:12px;padding:4px;margin-bottom:18px}
+.tab-btn{flex:1;text-align:center;padding:12px 0;border:none;border-radius:10px;font-size:15px;font-weight:600;background:transparent;color:#4a5568;cursor:pointer;transition:all .25s}
+.tab-btn.active{background:#fff;color:#2c5282;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.tab-btn .badge{display:inline-block;font-size:11px;background:#e53e3e;color:#fff;border-radius:10px;padding:1px 8px;margin-left:4px;vertical-align:middle}
+
+.card{background:#fff;border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+
+.section-title{font-size:15px;font-weight:600;color:#2d3748;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.section-title .total{font-size:13px;font-weight:400;color:#718096}
+
+.emp-item{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #f0f4f8}
+.emp-item:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.emp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.emp-label{font-size:14px;font-weight:500;color:#2d3748}
+.emp-label .num{color:#a0aec0;font-weight:400;font-size:12px}
+.emp-value{font-size:16px;font-weight:700;color:#2c5282}
+.emp-value .unit{font-size:12px;font-weight:400;color:#a0aec0}
+
+.slider-wrap{position:relative;padding:4px 0}
+.slider-wrap input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:4px;background:linear-gradient(to right,#bee3f8,#2c5282 var(--pct,50%),#e2e8f0 var(--pct,50%));outline:none}
+.slider-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#2c5282,#1a365d);border:3px solid #fff;box-shadow:0 2px 8px rgba(44,82,130,.3);cursor:pointer}
+.slider-wrap input[type=range]::-webkit-slider-thumb:active{transform:scale(1.12)}
+.slider-wrap input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#2c5282,#1a365d);border:3px solid #fff;box-shadow:0 2px 8px rgba(44,82,130,.3);cursor:pointer}
+.range-labels{display:flex;justify-content:space-between;font-size:11px;color:#a0aec0;margin-top:2px}
+
+.chart-wrap{position:relative;width:100%;max-width:300px;margin:0 auto}
+.chart-wrap canvas{display:block;width:100%;height:auto}
+.chart-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.chart-center .val{font-size:26px;font-weight:700;color:#2d3748}
+.chart-center .lbl{font-size:12px;color:#a0aec0}
+
+.legend-wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:14px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:13px;color:#4a5568}
+.legend-item .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.legend-item .lbl-val{color:#2d3748;font-weight:600}
+
+.summary-grid{display:grid;gap:10px}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:10px;font-size:14px}
+.summary-row .label{display:flex;align-items:center;gap:8px}
+.summary-row .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.summary-row .amount{font-weight:700;font-size:16px}
+.summary-row.revenue-bg{background:#ebf8ff}
+.summary-row.salary-bg{background:#ebf8ff}
+.summary-row.insurance-bg{background:#fffaf0}
+.summary-row.boss-bg{background:#f0fff4;margin-top:4px}
+.summary-row.boss-bg .amount{font-size:22px;color:#38a169}
+.summary-row.boss-bg.negative .amount{color:#e53e3e}
+
+.comparison{display:flex;gap:12px}
+.comp-card{flex:1;text-align:center;padding:14px 10px;border-radius:12px;font-size:14px}
+.comp-card.insured{background:#fffaf0;border:1px solid #fbd38d}
+.comp-card.uninsured{background:#f0fff4;border:1px solid #9ae6b4}
+.comp-card .label{font-size:12px;color:#718096;margin-bottom:6px}
+.comp-card .val{font-size:24px;font-weight:700}
+.comp-card .val.pos{color:#38a169}
+.comp-card .val.neg{color:#e53e3e}
+.comp-card .diff{font-size:12px;margin-top:4px;padding:2px 8px;border-radius:6px;display:inline-block}
+.comp-card .diff.save{background:#f0fff4;color:#38a169}
+.comp-card .diff.cost{background:#fff5f5;color:#e53e3e}
+
+.hidden{display:none!important}
+
+.footer{text-align:center;font-size:12px;color:#a0aec0;padding:20px;line-height:1.8}
+.footer .note{background:#edf2f7;border-radius:8px;padding:10px 14px;display:inline-block}
+
+@media(max-width:400px){
+  .header .revenue{font-size:34px}
+  .summary-row .amount{font-size:14px}
+  .summary-row.boss-bg .amount{font-size:18px}
+  .comp-card .val{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="tagline">📊 企业营收分配可视化</div>
+  <div class="revenue">¥600,000 <small>/ 年</small></div>
+  <div class="sub">拖动滑块调整员工薪资 · 实时查看老板到手收入</div>
+</div>
+
+<div class="container">
+
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-btn active" data-mode="insured">
+      缴纳社保 <span class="badge">含</span>
+    </button>
+    <button class="tab-btn" data-mode="uninsured">
+      不缴纳社保
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span>员工薪资调整</span>
+      <span class="total">总薪资 <strong id="totalSalaryDisplay">¥0</strong></span>
+    </div>
+    <div id="employeeList"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">资金分配占比</div>
+    <div class="chart-wrap">
+      <canvas id="donutChart" width="600" height="600"></canvas>
+      <div class="chart-center">
+        <div class="val" id="bossRateDisplay">0%</div>
+        <div class="lbl">老板到手占比</div>
+      </div>
+    </div>
+    <div class="legend-wrap" id="legendWrap"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">收支总结</div>
+    <div class="summary-grid">
+      <div class="summary-row revenue-bg">
+        <span class="label"><span class="dot" style="background:#4299e1"></span>年营收</span>
+        <span class="amount" style="color:#2b6cb0">¥600,000</span>
+      </div>
+      <div class="summary-row salary-bg">
+        <span class="label"><span class="dot" style="background:#63b3ed"></span>员工薪资总额</span>
+        <span class="amount" id="summarySalary">¥0</span>
+      </div>
+      <div class="summary-row insurance-bg" id="insuranceRow">
+        <span class="label"><span class="dot" style="background:#ed8936"></span>社保支出 <span style="font-size:11px;color:#a0aec0;font-weight:400">(雇主 ≈25%)</span></span>
+        <span class="amount" style="color:#dd6b20" id="summaryInsurance">¥0</span>
+      </div>
+      <div class="summary-row boss-bg" id="bossRow">
+        <span class="label"><span class="dot" style="background:#48bb78"></span>老板净到手</span>
+        <span class="amount" id="summaryBoss">¥0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">方案对比</div>
+    <div class="comparison">
+      <div class="comp-card uninsured">
+        <div class="label">不交社保</div>
+        <div class="val pos" id="compUninsured">¥0</div>
+        <div class="diff save">—</div>
+      </div>
+      <div class="comp-card insured">
+        <div class="label">缴纳社保</div>
+        <div class="val pos" id="compInsured">¥0</div>
+        <div class="diff cost">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="note">
+      社保费率参考（雇主部分）：养老 16% + 医疗 8.5% + 失业 0.5% + 工伤 0.5% + 生育 0.5% ≈ <strong>25%</strong><br>
+      未计入个税及其他杂费 · 实际数据以当地政策为准
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var STATE = {
+  revenue: 600000,
+  employeeCount: 5,
+  maxSalary: 360000,
+  insuranceRate: 0.25,
+  salaries: [80000,80000,80000,80000,80000],
+  mode: 'insured'
+};
+
+var COLORS = { salaries:'#4299e1', insurance:'#ed8936', boss:'#48bb78' };
+
+// DOM
+var $ = function(id){ return document.getElementById(id); };
+var employeeList = $('employeeList');
+var totalSalaryDisplay = $('totalSalaryDisplay');
+var summarySalary = $('summarySalary');
+var summaryInsurance = $('summaryInsurance');
+var summaryBoss = $('summaryBoss');
+var insuranceRow = $('insuranceRow');
+var bossRow = $('bossRow');
+var bossRateDisplay = $('bossRateDisplay');
+var compUninsured = $('compUninsured');
+var compInsured = $('compInsured');
+var legendWrap = $('legendWrap');
+var canvas = $('donutChart');
+var ctx = canvas.getContext('2d');
+
+// ===== Canvas Donut Chart =====
+function setupCanvas() {
+  var rect = canvas.parentElement.getBoundingClientRect();
+  var size = Math.min(rect.width || 300, 300);
+  var dpr = window.devicePixelRatio || 1;
+  var displaySize = Math.round(size);
+  canvas.style.width = displaySize + 'px';
+  canvas.style.height = displaySize + 'px';
+  canvas.width = displaySize * dpr;
+  canvas.height = displaySize * dpr;
+  ctx.scale(dpr, dpr);
+  return displaySize;
+}
+
+function drawDonut(data) {
+  var size = setupCanvas();
+  var cx = size / 2, cy = size / 2;
+  var outerR = size * 0.42;
+  var innerR = outerR * 0.58;
+  var colors = [COLORS.salaries, COLORS.insurance, COLORS.boss];
+  var total = data.reduce(function(a,b){ return a+b; }, 0);
+
+  ctx.clearRect(0, 0, size, size);
+
+  if (total === 0) {
+    // Empty ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, 0, Math.PI*2);
+    ctx.arc(cx, cy, innerR, 0, Math.PI*2, true);
+    ctx.closePath();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fill();
+    return;
+  }
+
+  var startAngle = -Math.PI / 2;
+  for (var i = 0; i < data.length; i++) {
+    var val = data[i];
+    if (val <= 0) continue;
+    var slice = (val / total) * Math.PI * 2;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, startAngle, startAngle + slice);
+    ctx.arc(cx, cy, innerR, startAngle + slice, startAngle, true);
+    ctx.closePath();
+    ctx.fillStyle = colors[i];
+    ctx.fill();
+
+    // subtle separator lines
+    ctx.beginPath();
+    ctx.moveTo(cx + innerR * Math.cos(startAngle), cy + innerR * Math.sin(startAngle));
+    ctx.lineTo(cx + outerR * Math.cos(startAngle), cy + outerR * Math.sin(startAngle));
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    startAngle += slice;
+  }
+}
+
+function renderLegend(items) {
+  var names = ['员工薪资', '社保支出', '老板净到手'];
+  legendWrap.innerHTML = '';
+  items.forEach(function(val, i) {
+    if (i === 1 && STATE.mode !== 'insured') return; // hide insurance legend when not in insurance mode
+    var el = document.createElement('div');
+    el.className = 'legend-item';
+    el.innerHTML = '<span class="dot" style="background:' + COLORS[['salaries','insurance','boss'][i]] + '"></span>' +
+      names[i] + ' <span class="lbl-val">¥' + val.toLocaleString() + '</span>';
+    legendWrap.appendChild(el);
+  });
+}
+
+// ===== Employees =====
+function renderEmployees() {
+  employeeList.innerHTML = '';
+  var names = ['资深员工', '中级员工', '初级员工', '新进员工', '实习员工'];
+  STATE.salaries.forEach(function(val, i) {
+    var pct = Math.round((val / STATE.maxSalary) * 100);
+    var div = document.createElement('div');
+    div.className = 'emp-item';
+    div.innerHTML =
+      '<div class="emp-header">' +
+        '<span class="emp-label">' + names[i] + ' <span class="num">#' + (i+1) + '</span></span>' +
+        '<span class="emp-value" id="empVal' + i + '">¥' + val.toLocaleString() + ' <span class="unit">/年</span></span>' +
+      '</div>' +
+      '<div class="slider-wrap">' +
+        '<input type="range" min="0" max="' + STATE.maxSalary + '" step="12000" value="' + val + '" data-idx="' + i + '" style="--pct:' + pct + '%">' +
+        '<div class="range-labels"><span>¥0</span><span>¥18万</span><span>¥36万</span></div>' +
+      '</div>';
+    employeeList.appendChild(div);
+
+    var slider = div.querySelector('input[type=range]');
+    slider.addEventListener('input', onSliderChange);
+  });
+}
+
+function onSliderChange(e) {
+  var idx = parseInt(e.target.dataset.idx);
+  var val = parseInt(e.target.value);
+  STATE.salaries[idx] = val;
+  var pct = Math.round((val / STATE.maxSalary) * 100);
+  e.target.style.setProperty('--pct', pct + '%');
+  document.getElementById('empVal' + idx).innerHTML = '¥' + val.toLocaleString() + ' <span class="unit">/年</span>';
+  updateAll();
+}
+
+// ===== Calc =====
+function calc() {
+  var totalSalary = 0;
+  for (var i = 0; i < STATE.salaries.length; i++) totalSalary += STATE.salaries[i];
+  var totalInsurance = Math.round(totalSalary * STATE.insuranceRate);
+  var bossInsured = STATE.revenue - totalSalary - totalInsurance;
+  var bossUninsured = STATE.revenue - totalSalary;
+  return { totalSalary:totalSalary, totalInsurance:totalInsurance, bossInsured:bossInsured, bossUninsured:bossUninsured };
+}
+
+// ===== Update =====
+function updateAll() {
+  var d = calc();
+  var isInsured = STATE.mode === 'insured';
+  var bossNet = isInsured ? d.bossInsured : d.bossUninsured;
+  var insuranceCost = isInsured ? d.totalInsurance : 0;
+  var bossPct = STATE.revenue > 0 ? Math.round(Math.max(0, bossNet) / STATE.revenue * 100) : 0;
+
+  totalSalaryDisplay.textContent = '¥' + d.totalSalary.toLocaleString();
+  summarySalary.textContent = '¥' + d.totalSalary.toLocaleString();
+
+  if (isInsured) {
+    insuranceRow.classList.remove('hidden');
+    summaryInsurance.textContent = '¥' + d.totalInsurance.toLocaleString();
+  } else {
+    insuranceRow.classList.add('hidden');
+  }
+
+  summaryBoss.textContent = '¥' + bossNet.toLocaleString();
+  summaryBoss.style.color = bossNet >= 0 ? '#38a169' : '#e53e3e';
+  bossRow.classList.toggle('negative', bossNet < 0);
+  bossRateDisplay.textContent = bossPct + '%';
+
+  // Draw chart
+  var chartData = [d.totalSalary, insuranceCost, Math.max(0, bossNet)];
+  drawDonut(chartData);
+  renderLegend(chartData);
+
+  // Comparison
+  compUninsured.textContent = '¥' + d.bossUninsured.toLocaleString();
+  compInsured.textContent = '¥' + d.bossInsured.toLocaleString();
+  compUninsured.className = 'val ' + (d.bossUninsured >= 0 ? 'pos' : 'neg');
+  compInsured.className = 'val ' + (d.bossInsured >= 0 ? 'pos' : 'neg');
+
+  var diff = d.bossUninsured - d.bossInsured;
+  var diffEls = document.querySelectorAll('.comp-card .diff');
+  if (diff > 0) {
+    diffEls[0].textContent = '节省 ¥' + diff.toLocaleString();
+    diffEls[0].className = 'diff save';
+    diffEls[1].textContent = '多支出 ¥' + diff.toLocaleString();
+    diffEls[1].className = 'diff cost';
+  } else if (diff === 0) {
+    diffEls[0].textContent = '—';
+    diffEls[0].className = 'diff';
+    diffEls[1].textContent = '—';
+    diffEls[1].className = 'diff';
+  }
+}
+
+// ===== Tabs =====
+function initTabs() {
+  var btns = document.querySelectorAll('.tab-btn');
+  btns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      btns.forEach(function(b){ b.classList.remove('active'); });
+      this.classList.add('active');
+      STATE.mode = this.dataset.mode;
+      updateAll();
+    });
+  });
+}
+
+// ===== Init =====
+renderEmployees();
+initTabs();
+updateAll();
+
+// Handle orientation/resize
+var resizeTimer;
+window.addEventListener('resize', function() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function() {
+    var d = calc();
+    var isInsured = STATE.mode === 'insured';
+    drawDonut([d.totalSalary, isInsured ? d.totalInsurance : 0, Math.max(0, isInsured ? d.bossInsured : d.bossUninsured)]);
+  }, 200);
+});
+
+})();
+</script>
+</body>
+</html>
